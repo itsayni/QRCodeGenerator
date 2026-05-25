@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Генератор QR-кодов</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/easyqrcodejs@4.6.0/dist/easy.qrcode.min.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .qr-container {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+        
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #qrcode img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: #1a5a2a;
+        }
+        
+        .clear-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .footer-info {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #888;
+            line-height: 1.6;
+        }
+        
+        .footer-info p {
+            margin: 5px 0;
+        }
+        
+        .student-signature {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        .student-signature .label {
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .signature-line {
+            display: inline-block;
+            min-width: 200px;
+            border-bottom: 1px dotted #999;
+            margin: 0 5px;
+        }
+        
+        /* для телефонов */
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            .signature-line {
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📱 Генератор QR-кодов</h1>
+    <div class="subtitle">Введите текст или ссылку — получите QR-код</div>
+    
+    <input type="text" id="textInput" placeholder="Например: https://example.com или любой текст">
+    
+    <div class="button-group">
+        <button id="generateBtn">✨ Создать QR-код</button>
+        <button id="downloadBtn" class="download-btn">💾 Скачать PNG</button>
+        <button id="clearBtn" class="clear-btn">🗑 Очистить</button>
+    </div>
+    
+    <!-- поле для кьюар кода-->
+    <div class="qr-container" id="qrContainer">
+        <div id="qrcode">
+        </div>
+    </div>
+
+    <div class="footer-info">
+        <p><strong>Министерство сельского хозяйства Российской Федерации</strong></p>
+        <p><strong>ФГБОУ ВО «Красноярский государственный аграрный университет»</strong></p>
+        <p>Центр подготовки специалистов среднего звена</p>
+        
+        <div class="student-signature">
+            <p class="label">Выполнил:</p>
+            <p>Студент 1 курса группы  Э-1.2-25о / Стульев Денис Евгеньевич</p>
+            <p class="label" style="margin-top: 10px;">Руководитель:</p>
+            <p>Калитина Вера Владимировна</p>
+            <p style="margin-top: 10px; font-size: 11px;">Красноярск 2026</p>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+    const textInput = document.getElementById("textInput");
+    const generateBtn = document.getElementById("generateBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const qrcodeDiv = document.getElementById("qrcode");
+
+    let qr = null;
+
+    // создание кьюар кода
+    function generateQR() {
+
+        const text = textInput.value;
+
+        if (text.trim() === "") {
+            alert("❌ Введите текст!");
+            return;
+        }
+
+        // очистка старого кьюар кода
+        qrcodeDiv.innerHTML = "";
+
+        try {
+
+            qr = new QRCode(qrcodeDiv, {
+                text: text,
+                width: 300,
+                height: 300
+            });
+
+            console.log("QR создан:", text);
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("❌ Ошибка генерации QR!");
+        }
+    }
+
+    // скачивание
+    function downloadQR() {
+
+        const img = qrcodeDiv.querySelector("img");
+        const canvas = qrcodeDiv.querySelector("canvas");
+
+        if (img) {
+
+            const link = document.createElement("a");
+
+            link.download = "qrcode.png";
+            link.href = img.src;
+
+            link.click();
+        }
+
+        else if (canvas) {
+
+            const link = document.createElement("a");
+
+            link.download = "qrcode.png";
+            link.href = canvas.toDataURL();
+
+            link.click();
+        }
+
+        else {
+            alert("❌ Сначала создайте QR-код!");
+        }
+    }
+
+    // очистка кьюар кода и поля для текста
+    function clearAll() {
+
+        textInput.value = "";
+        qrcodeDiv.innerHTML = "";
+    }
+
+    generateBtn.addEventListener("click", generateQR);
+
+    downloadBtn.addEventListener("click", downloadQR);
+
+    clearBtn.addEventListener("click", clearAll);
+
+    textInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            generateQR();
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
